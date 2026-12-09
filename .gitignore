@@ -1,0 +1,4 @@
+.env
+data/
+generated_images/
+node_modules/

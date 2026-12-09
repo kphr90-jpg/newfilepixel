@@ -1,0 +1,14 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, email TEXT DEFAULT '', role TEXT DEFAULT 'customer');
+CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, user TEXT REFERENCES users(id), expires INTEGER);
+CREATE TABLE IF NOT EXISTS posters(id TEXT PRIMARY KEY,name TEXT,category TEXT,price INTEGER,original INTEGER,image TEXT,description TEXT,stock INTEGER,published INTEGER,created INTEGER,sku TEXT,variants TEXT DEFAULT '{}',printing INTEGER DEFAULT 1,tags TEXT DEFAULT '',featured INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS categories(name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS profiles(user TEXT PRIMARY KEY REFERENCES users(id), cart TEXT DEFAULT '[]', wishlist TEXT DEFAULT '[]', recent TEXT DEFAULT '[]', addresses TEXT DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,user TEXT REFERENCES users(id),items TEXT,address TEXT,total INTEGER,status TEXT,payment TEXT,created INTEGER,courier TEXT DEFAULT '',gateway TEXT UNIQUE,coupon TEXT DEFAULT '', breakdown TEXT DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY,user TEXT REFERENCES users(id),order_id TEXT REFERENCES orders(id),status TEXT,created INTEGER);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
+CREATE TABLE IF NOT EXISTS coupons(code TEXT PRIMARY KEY,kind TEXT,amount INTEGER,minimum INTEGER,expires INTEGER,maxuses INTEGER,enabled INTEGER);
+CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY,user TEXT REFERENCES users(id),subject TEXT,status TEXT,created INTEGER,assignee TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,ticket TEXT REFERENCES tickets(id),author TEXT REFERENCES users(id),body TEXT,created INTEGER);
+CREATE TABLE IF NOT EXISTS reviews(poster TEXT REFERENCES posters(id),user TEXT REFERENCES users(id),rating INTEGER,body TEXT,created INTEGER,PRIMARY KEY(poster,user));
+CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY,user TEXT,action TEXT,created INTEGER);
